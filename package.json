@@ -1,0 +1,9 @@
+{
+  "name": "pindou-h5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "魔鬼拼拼豆 · 治愈系拼豆填充 H5 游戏（纯静态）",
+  "scripts": {
+    "build": "node tools/build_pages.mjs"
+  }
+}

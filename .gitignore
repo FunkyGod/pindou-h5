@@ -1,0 +1,11 @@
+# Build outputs
+/dist/
+# Heavy local artwork sources / archives (not part of the source repo)
+/artwork/
+# Local caches
+__pycache__/
+*.pyc
+node_modules/
+.taptap/
+.DS_Store
+Thumbs.db

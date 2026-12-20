@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#DCC7F5">
+<title>魔鬼拼拼豆</title>
+<link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 背景装饰 -->
+  <div class="bg-deco" aria-hidden="true">
+    <div class="curtain"></div>
+    <span class="cloud c1"></span><span class="cloud c2"></span>
+    <span class="deco-star ds1">✦</span><span class="deco-star ds2">✦</span>
+    <span class="deco-star ds3">★</span><span class="deco-star ds4">✦</span>
+    <span class="deco-bead db1"></span><span class="deco-bead db2"></span><span class="deco-bead db3"></span>
+    <div class="tablecloth"></div>
+    <span class="deco-flower fl1">✿</span><span class="deco-flower fl2">✿</span>
+    <svg class="corner-flower cf1" viewBox="0 0 80 80" aria-hidden="true">
+      <g fill="#F58FBB"><circle cx="23" cy="30" r="12"/><circle cx="57" cy="30" r="12"/><circle cx="14" cy="54" r="12"/><circle cx="66" cy="54" r="12"/><circle cx="40" cy="60" r="12"/></g>
+      <g fill="#FFC3DD" opacity=".75"><circle cx="25" cy="27" r="6"/><circle cx="55" cy="27" r="6"/></g>
+      <circle cx="40" cy="44" r="11" fill="#FFD23F"/><circle cx="37" cy="41" r="4" fill="#FFF3B8"/>
+    </svg>
+    <svg class="corner-flower cf2" viewBox="0 0 80 80" aria-hidden="true">
+      <g fill="#C59BEA"><circle cx="23" cy="30" r="12"/><circle cx="57" cy="30" r="12"/><circle cx="14" cy="54" r="12"/><circle cx="66" cy="54" r="12"/><circle cx="40" cy="60" r="12"/></g>
+      <g fill="#E6D2FA" opacity=".8"><circle cx="25" cy="27" r="6"/><circle cx="55" cy="27" r="6"/></g>
+      <circle cx="40" cy="44" r="11" fill="#FFD23F"/><circle cx="37" cy="41" r="4" fill="#FFF3B8"/>
+    </svg>
+  </div>
+
+  <!-- 顶部：返回 / 设置 / LOGO / 关卡名 / 目标图 -->
+  <header class="topbar">
+    <div class="top-left">
+      <button id="btnBack" class="icon-btn" type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btnSettings" class="icon-btn gear-btn" type="button" aria-label="设置">
+        <span class="gear-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8 3.4c0-.6-.1-1.1-.2-1.7l2-1.5-2-3.4-2.3 1a8 8 0 0 0-2.9-1.7L14.2 2h-4l-.4 2.7a8 8 0 0 0-2.9 1.7l-2.3-1-2 3.4 2 1.5a9 9 0 0 0 0 3.4l-2 1.5 2 3.4 2.3-1a8 8 0 0 0 2.9 1.7l.4 2.7h4l.4-2.7a8 8 0 0 0 2.9-1.7l2.3 1 2-3.4-2-1.5c.1-.6.2-1.1.2-1.7z" fill="currentColor"/></svg>
+        </span>
+        <span class="gear-lbl">设置</span>
+      </button>
+    </div>
+
+    <div class="top-mid">
+      <img class="logo" src="./assets/art/logo.webp" width="480" height="194" alt="魔鬼拼拼豆">
+      <button class="level-pill" id="levelPill" type="button" aria-label="选择关卡" title="点击选择关卡">
+        <span class="lp-flower">✿</span>
+        <span class="lp-txt">第 <b id="levelNum">13</b> 关</span>
+        <span class="lp-name" id="levelName">樱花兔兔</span>
+        <span class="lp-nc" id="levelNC" hidden>非商业</span>
+        <span class="lp-caret" aria-hidden="true">▾</span>
+      </button>
+    </div>
+
+    <button id="btnTarget" class="target-card" type="button" aria-label="目标图">
+      <canvas id="targetThumb"></canvas>
+      <span>目标图</span>
+    </button>
+  </header>
+
+  <!-- 核心拼豆棋盘 -->
+  <main id="boardWrap" class="board-wrap" aria-busy="true">
+    <canvas id="board"></canvas>
+    <p id="startupStatus" class="startup-status" role="status">正在准备棋盘…<br>选择颜色，填入同色空槽。<br>若长时间未就绪，请重试或退出后重新打开。</p>
+    <a id="startupRetry" class="startup-retry" href="./index.html">重试</a>
+    <div id="gestureTip" class="gesture-tip" hidden><i>←</i>双指拖动可放大缩小图案<i>→</i></div>
+    <div id="coach" class="coach" hidden>
+      <span class="coach-ic" id="coachIc">☝</span>
+      <span class="coach-text" id="coachText"></span>
+      <button class="coach-ok" id="coachOk" type="button">知道了</button>
+    </div>
+    <div id="tutorialBox" class="tutorial-box" hidden role="dialog" aria-live="polite">
+      <div class="tut-top">
+        <span class="tut-step" id="tutStep">1/6</span>
+        <b class="tut-title" id="tutTitle"></b>
+        <button class="tut-skip" id="tutSkip" type="button">跳过教学</button>
+      </div>
+      <p class="tut-text" id="tutText"></p>
+      <button class="tut-next" id="tutNext" type="button" hidden>开始拼豆</button>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </main>
+
+  <!-- 完成百分比 -->
+
+  <!-- 底部拼豆颜色托盘 -->
+  <section class="palette-panel">
+    <div class="palette-head">
+      <div class="progress-line">已完成 <b id="pctNum">0</b>%<span class="dot-sep">·</span>剩余 <span id="remainNum">0</span> 颗</div>
+      <div class="palette-head-right">
+        <button id="palFilter" class="pal-chip" type="button" aria-pressed="false">只看未完成</button>
+        <button id="btnLocateColor" class="pal-chip" type="button" aria-label="定位当前颜色的待填位置">定位</button>
+        <span class="pal-cur" id="palCur">当前：—</span>
+      </div>
+    </div>
+    <div id="paletteRow" class="palette-row" role="listbox" aria-label="拼豆颜色"></div>
+  </section>
+
+  <!-- 辅助功能：撤销 / 颜色提示 / 自动填充 / 视图复位 -->
+  <footer class="aux">
+    <button class="aux-btn" type="button" data-act="undo">
+      <span class="aux-ico">
+        <img src="./assets/art/undo.webp" width="128" height="128" alt="">
+      </span>
+      <span class="aux-lbl">撤销</span>
+    </button>
+    <button class="aux-btn" type="button" data-act="hint" id="btnColorHint" aria-pressed="false">
+      <span class="aux-ico">
+        <img src="./assets/art/hint.webp" width="128" height="128" alt="">
+      </span>
+      <span class="aux-lbl">颜色提示</span>
+    </button>
+    <button class="aux-btn" type="button" data-act="auto">
+      <span class="aux-ico">
+        <img src="./assets/art/auto.webp" width="128" height="128" alt="">
+      </span>
+      <span class="aux-lbl">自动填充</span>
+    </button>
+    <button class="aux-btn" type="button" data-act="fit">
+      <span class="aux-ico">
+        <img src="./assets/art/fit.webp" width="128" height="128" alt="">
+      </span>
+      <span class="aux-lbl">视图复位</span>
+    </button>
+  </footer>
+</div>
+
+<!-- 目标图预览 -->
+<div id="targetModal" class="modal" hidden>
+  <div class="modal-card target-modal-card">
+    <div class="modal-title" id="targetTitle">目标图 · 樱花兔兔</div>
+    <div class="target-preview-wrap"><canvas id="targetBig"></canvas></div>
+    <div class="modal-sub" id="targetMeta"></div>
+    <button class="btn btn-primary" type="button" data-close="targetModal">继续拼</button>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div id="settingsModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-title">设置</div>
+    <div class="setting-block">
+      <span class="setting-lbl">选择关卡</span>
+      <button class="level-entry-btn" id="btnOpenLevels" type="button">
+        <span class="le-info">
+          <b id="settingsLevelNow">第 13 关 · 樱花兔兔</b>
+          <small id="settingsLevelSub">点击打开选关，可继续上次进度</small>
+        </span>
+        <span class="le-go">选关 ▾</span>
+      </button>
+    </div>
+    <div class="setting-tip" id="modeTip">直接填充模式：选颜色 → 点按填一颗 · 滑动连填 · 长按同色空槽一次填满整块；当前色待填槽会持续高亮，点「颜色提示」可开启按色聚焦（其他待填槽淡化）。无倒计时、无体力、无失败。</div>
+    <div class="setting-row">
+      <span>色号提示（空槽显示色号）</span>
+      <button type="button" class="toggle" id="toggleCode" aria-label="色号提示开关"><i></i></button>
+    </div>
+    <div class="setting-row">
+      <span>音效</span>
+      <button type="button" class="toggle" id="toggleSound" aria-label="音效开关"><i></i></button>
+    </div>
+    <div class="setting-row">
+      <span>亲手模式（关闭一键自动填充）</span>
+      <button type="button" class="toggle" id="togglePure" aria-label="亲手模式开关"><i></i></button>
+    </div>
+    <div class="setting-row">
+      <span>新手教学（选色/点按/滑动/长按/定位）</span>
+      <button class="btn btn-small btn-ghost" id="btnReplayTutorial" type="button">重新播放</button>
+    </div>
+    <div class="setting-row">
+      <span>重新开始本关</span>
+      <button type="button" class="btn btn-small btn-ghost" id="btnRestartLevel">重置</button>
+    </div>
+    <div class="setting-row">
+      <span>把图片转成拼豆</span>
+      <button type="button" class="btn btn-small btn-ghost" id="btnOpenImport">导入图片</button>
+    </div>
+    <button class="btn btn-primary" type="button" data-close="settingsModal">完成</button>
+  </div>
+</div>
+
+<dialog class="modal-card import-dialog" id="importDialog" aria-labelledby="importTitle">
+  <div class="import-heading">
+    <h2 class="modal-title" id="importTitle">导入图片</h2>
+    <form method="dialog"><button class="btn btn-small btn-ghost" type="submit">关闭</button></form>
+  </div>
+  <div class="import-fields">
+    <label for="importFile">选择 PNG、JPEG 或 WebP</label>
+    <input type="file" id="importFile" accept="image/png,image/jpeg,image/webp">
+    <label for="importSize">作品尺寸 <small>列 × 行上限</small></label>
+    <select id="importSize">
+      <option value="small">轻量 · 32 × 48</option>
+      <option value="standard" selected>普通 · 48 × 72</option>
+      <option value="complex">复杂 · 64 × 96</option>
+      <option value="detailed">精细 · 80 × 120</option>
+      <option value="large">大型 · 128 × 192</option>
+    </select>
+  </div>
+  <p class="import-status" id="importStatus" role="status">图片仅在本机处理。</p>
+  <section class="import-preview" id="importPreview" hidden aria-label="拼豆图案预览">
+    <p class="import-meta"><span id="importDimensions"></span><strong id="importCount"></strong></p>
+    <canvas id="importDetail" class="import-detail" width="480" height="480" aria-label="拼豆局部预览，点击格子查看取样色和拼豆色"></canvas>
+    <div class="import-inspection" id="importInspection" aria-live="polite">
+      <p id="importCell">点一颗豆，查看原图取样色与转换结果。</p>
+      <div class="import-samples" id="importSamples" hidden>
+        <span><i id="importSourceSwatch"></i>原图取样 <code id="importSourceHex"></code></span>
+        <span><i id="importBeadSwatch"></i>转换色 <code id="importBeadHex"></code></span>
+      </div>
+    </div>
+    <div class="import-controls">
+      <div class="import-map">
+        <span>全图小地图</span>
+        <canvas id="importMap" width="174" height="174" tabindex="0" aria-label="全图小地图，点击或用方向键移动局部视野"></canvas>
+      </div>
+      <div class="import-zoom">
+        <label for="importZoom">局部放大 <output id="importScale" for="importZoom"></output></label>
+        <input id="importZoom" type="range" min="1" max="8" step="1" value="3">
+        <small id="importMapHelp">点小地图定位。紫框标记当前局部。</small>
+      </div>
+    </div>
+    <section class="import-palette" aria-labelledby="importPaletteTitle">
+      <div class="import-palette-head">
+        <h3 id="importPaletteTitle">颜色统计 <span id="importColorTotal"></span></h3>
+        <label><input id="importShowCodes" type="checkbox">显示色号</label>
+      </div>
+      <p class="import-palette-help" id="importCodeHelp">色号为本游戏色板编号。点色样标出同色豆。</p>
+      <ul class="import-color-list" id="importColors" aria-label="各色号豆数"></ul>
+    </section>
+  </section>
+</dialog>
+
+<!-- 选关 -->
+<div id="levelPickerModal" class="modal level-modal" hidden>
+  <div class="modal-card level-picker-card" role="dialog" aria-modal="true" aria-labelledby="levelPickerTitle">
+    <div class="picker-head">
+      <div class="modal-title" id="levelPickerTitle">选择关卡</div>
+      <div class="picker-head-actions">
+        <button class="btn btn-small btn-ghost picker-credit-btn" id="btnOpenCredits" type="button">素材署名</button>
+        <button class="btn btn-small btn-ghost picker-close" type="button" data-close="levelPickerModal">关闭</button>
+      </div>
+    </div>
+    <div class="picker-resume" id="pickerResume"></div>
+    <div class="picker-tabs" id="pickerTabs" role="tablist" aria-label="关卡分组"></div>
+    <div class="picker-summary" id="pickerSummary"></div>
+    <div class="picker-grid" id="pickerGrid"></div>
+  </div>
+</div>
+
+<!-- 素材署名 -->
+<div id="creditsModal" class="modal level-modal" hidden>
+  <div class="modal-card credits-card" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+    <div class="picker-head">
+      <div class="modal-title" id="creditsTitle">素材署名</div>
+      <button class="btn btn-small btn-ghost" type="button" data-close="creditsModal">返回选关</button>
+    </div>
+    <p class="credits-intro">以下关卡含开源主题或许可署名要求。作者、许可与来源链接均以可选文本展示，可手动选中阅读；容器内不跳转外链。</p>
+    <div class="credits-list" id="creditsList"></div>
+  </div>
+</div>
+
+<!-- 自动填充确认 -->
+<div id="autoConfirmModal" class="modal" hidden>
+  <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="autoConfirmTitle">
+    <div class="modal-title" id="autoConfirmTitle">自动补完剩余拼豆？</div>
+    <p class="modal-sub" id="autoConfirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="autoConfirmModal">继续亲手拼</button>
+      <button class="btn btn-primary" type="button" id="btnAutoConfirm">自动补完</button>
+    </div>
+  </div>
+</div>
+
+<!-- 作品海报 -->
+<div id="posterModal" class="modal" hidden>
+  <div class="modal-card poster-card" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+    <div class="modal-title" id="posterTitle">作品海报</div>
+    <div class="poster-preview"><img id="posterImg" alt="拼豆作品海报"></div>
+    <p class="modal-sub" id="posterHint">可长按图片保存或分享，也可点下方按钮保存图片。</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="posterModal">返回</button>
+      <button class="btn btn-primary" type="button" id="btnSavePoster">保存图片</button>
+    </div>
+  </div>
+</div>
+
+<!-- 完成 -->
+<div id="resultModal" class="modal" hidden>
+  <div class="modal-card result-card">
+    <div class="result-title">作品完成！</div>
+    <div class="result-sub" id="resultSub">樱花兔兔</div>
+    <div class="result-preview" id="resultPreview"><canvas id="resultCanvas"></canvas></div>
+    <div class="result-stats" id="resultStats"></div>
+    <button class="btn btn-ghost result-save" type="button" id="btnPoster">保存 / 分享作品图</button>
+    <button class="btn btn-ghost result-undo" type="button" id="btnUndoAuto" hidden>撤销补完</button>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="btnAgain">再拼一次</button>
+      <button class="btn btn-primary" type="button" id="btnNext">下一关</button>
+    </div>
+  </div>
+</div>
+
+<script src="./assets/js/ip50-levels.js"></script>
+<script src="./assets/js/data.js"></script>
+<script src="./assets/js/rules.js"></script>
+<script src="./assets/js/audio.js"></script>
+<script src="./assets/js/storage.js"></script>
+<script src="./assets/js/render.js"></script>
+<script src="./assets/js/input.js"></script>
+<script src="./assets/js/main.js"></script>
+<script src="./assets/js/import.js"></script>
+</body>
+</html>
